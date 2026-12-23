@@ -270,6 +270,11 @@
     }
     /* Small laptop, tablet on its side: the action buttons stay in view while the rest of the table scrolls sideways */
     @media (max-width: 767px), (max-height: 500px) { input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; } }
+    @media (max-width: 767px), (max-height: 500px) {
+      main input:not([type=checkbox]):not([type=radio]), main select { font-size: 12px !important; }
+      main input[type=date], main input[type=month], main select { min-height: 28px; }
+    }
+    @media (max-width: 339px) { main input[type=date]:not([type=radio]):not([type=checkbox]), main input[type=month]:not([type=radio]):not([type=checkbox]), main #fleetShiftSel { min-width: 0; max-width: 100%; flex: 0 1 120px; font-size: 11px !important; } main #fleetShiftSel { flex: 1 1 0; } }
     /* A form taller than the screen scrolls inside its window instead of being cut off */
     @media (max-width: 1279px), (max-height: 760px) { .fixed.inset-0.flex { overflow-y: auto; } .fixed.inset-0.flex > * { margin: auto; } }
     @media (min-width: 1024px) and (max-width: 1279px) {
