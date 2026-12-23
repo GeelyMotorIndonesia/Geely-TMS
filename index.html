@@ -117,8 +117,9 @@
     @media (pointer: coarse) { .langPick select { font-size: 16px !important; } }      /* iPhones zoom in on fields under 16px */
     /* Narrow screens: only the globe, the list still shows the full names */
     @media (max-width: 767px) { #headLang { width: 40px; } #headLang svg:first-child { left: 10px; } #headLang svg:last-child { display: none; } #headLang select { min-width: 0; padding: 0; color: transparent; } header #headFull { width: 40px; margin-left: 6px; } #headLang { margin-right: 6px; } }
-    @media (max-width: 479px) { header .brand > div:first-child { display: none; } header .brand .text-base { font-size: 13px; } header > div { column-gap: 8px !important; } #btnLogout { max-width: 114px !important; padding: 6px 9px !important; } }
-    @media (max-width: 339px) { header #headFull { display: none; } header .brand .text-base { font-size: 11px; } }
+    @media (max-width: 479px) { header .brand { gap: 8px !important; } header .brand > div:first-child { width: 36px; height: 36px; padding: 5px; } header .brand .text-base { font-size: clamp(10px, 3.3vw, 13.5px) !important; line-height: 1.2; } header > div { column-gap: 8px !important; } #btnLogout { max-width: 96px !important; padding: 6px 9px !important; } #btnLogout > i { display: none; } }
+    @media (max-width: 379px) { header .brand .text-base { font-size: 10.5px !important; letter-spacing: -.01em !important; } }
+    @media (max-width: 339px) { header #headFull { display: none; } }
     @media (max-width: 339px) { #loginFull span { display: none; } #loginFull { width: 44px; padding: 0; } #pandaSay { font-size: 13px; line-height: 1.2; padding: 7px 10px; white-space: normal; width: max-content; max-width: calc(100vw - 132px); text-align: center; } }
     @media (max-width: 339px), (max-width: 767px) and (max-height: 610px) { #loginLangPage { width: 44px; } #loginLangPage svg:last-child { display: none; } #loginLangPage select { min-width: 0; padding: 0; color: transparent; } }
     @media (min-width: 1024px) { .header-right { flex-wrap: nowrap !important; } .header-right > div { flex: none; } header .brand > div:last-child { min-width: 0; } header .brand .text-lg, header .brand .text-base { font-size: 16.5px; letter-spacing: 0; } header .brand span:last-child:not(:first-child) { font-size: 10px; } #tabBtnPlanning, #tabBtnOperational, #tabBtnWindow { padding-left: 11px; padding-right: 11px; } }
@@ -190,14 +191,13 @@
     @keyframes blink { 50% { box-shadow: inset 4px 0 0 #ffa31a, inset -4px 0 0 #ffa31a, inset 0 -5px 0 #0002; } }
     .rig:hover { filter: brightness(1.08); translate: 0 -3px; }
     [data-sky=night] .rig .cab::after { content: ""; position: absolute; left: 100%; bottom: 1px; width: 38px; height: 14px; background: linear-gradient(90deg, #ffeeb0b0, transparent); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%); }
-    .rig .s { display: none; }
 
     header.sticky { z-index: 40; }   /* the details panel (48/49) opens above the header, the forms (50+) above both */
     @media (max-width: 1023px) { .say { left: 24px; right: 24px; top: 14px; } .say h2 { font-size: 17px; } .say p { font-size: 12px; } .place.wh { left: 24px; } .place.fc { right: 24px; } .lanes { left: 194px; right: 204px; } }
     @media (max-width: 640px) {
       .scene { height: 258px; } .sun, .hint { display: none; } .say { left: 12px; right: 12px; } .say h2 { font-size: 15px; } .say p { font-size: 11.5px; }
       .place { width: 104px; } .place.wh { left: 10px; } .place.fc { right: 10px; } .place b { font-size: 12.5px; padding: 3px 8px; bottom: auto; top: -24px; transform: none; } .place.wh b { left: 0; } .place.fc b { left: auto; right: 0; }
-      .lanes { left: 42px; right: 42px; } .rig { width: 72px; margin-left: -36px; } .rig .l { display: none; } .rig .s { display: inline; } .rig i:nth-of-type(2) { display: none; }
+      .lanes { left: 42px; right: 42px; } .rig { width: 92px; margin-left: -46px; } .rig .box { font-size: 10.5px; } .rig i:nth-of-type(2) { display: none; }
     }
     /* 3D version of the road (used when the device supports WebGL; otherwise the flat drawing above stays) */
     .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; }
@@ -1688,6 +1688,9 @@
       return fleetList.filter(t => t[prop]).map(t => t.plate);
     }
 
+    // Trucks in use: YES in at least one shift of the Fleet sheet
+    function activeTrucks() { return fleetList.filter(t => t.morning || t.shift2); }
+
     // State of one truck, from its most recent trip
     function getTruckState(plate, now) {
       let last = null;
@@ -3095,7 +3098,9 @@
       const plateInput = document.getElementById("outboundTruckPlate");
       plateInput.value = "";
       renderPlateChips();
-      document.getElementById("outboundPlateHint").innerText = fleetList.length > 0
+      document.getElementById("outboundPlateHint").innerText = fleetList.length > 0 && !activeTrucks().length
+        ? 'No active truck: set YES in the "Fleet" sheet first.'
+        : fleetList.length > 0
         ? 'Tap a truck, or type part of the plate to search.'
         : 'No Fleet list yet: type the plate number. You can add the list in the "Fleet" sheet.';
       document.getElementById("outboundModal").classList.remove("hidden");
@@ -3830,7 +3835,7 @@
     function renderPlateChips() {
       const now = windowNow(), typed = byId("outboundTruckPlate").value.trim().toUpperCase(), cur = trucksForShift(autoShiftKey(now).key);
       const rank = { READY: 0, LOADING: 1, RETURNING: 2, AT_FACTORY: 3, TO_FACTORY: 4, TO_FACTORY_LATE: 4 }, hm = ms => fmtClock(ms).slice(0, -3);
-      const list = fleetList.map(f => ({ p: f.plate, s: getTruckState(f.plate, now), off: cur.indexOf(f.plate) === -1 })).sort((a, b) => rank[a.s.key] - rank[b.s.key] || a.off - b.off);
+      const list = activeTrucks().map(f => ({ p: f.plate, s: getTruckState(f.plate, now), off: cur.indexOf(f.plate) === -1 })).sort((a, b) => rank[a.s.key] - rank[b.s.key] || a.off - b.off);
       const exact = list.some(x => x.p === typed);
       byId("plateChips").innerHTML = list.filter(x => !typed || exact || x.p.indexOf(typed) !== -1).map(function(x) {
         const k = x.s.key, text = k === "READY" ? (x.off ? "Ready, other shift" : "Ready") : k === "LOADING" ? "Loading until " + hm(x.s.readyAt) : k === "RETURNING" ? "Back at " + hm(x.s.back) : k === "AT_FACTORY" ? "At factory" : "On the way";
@@ -3904,7 +3909,8 @@
         else if (p === "ONWAY" && now - t.outboundMs < STALE_MS) out.push(t);
         else if (rs && rs.key === "RETURNING") back.push(t);
       });
-      fleetList.forEach(function(f) { const s = getTruckState(f.plate, now); if (s.key === "READY" || s.key === "LOADING") wh.push({ plate: f.plate, s: s }); });
+      // Parked at the warehouse: only the trucks marked YES for the shift in progress
+      trucksForShift(autoShiftKey(now).key).forEach(function(plate) { const s = getTruckState(plate, now); if (s.key === "READY" || s.key === "LOADING") wh.push({ plate: plate, s: s }); });
       return { wh: wh, fc: fc, out: out, back: back };
     }
 
@@ -3912,7 +3918,7 @@
       const now = windowNow(), hour = new Date(now).getHours();
       byId("scene").dataset.sky = hour >= 7 && hour < 16 ? "day" : hour >= 16 && hour < 19 ? "dusk" : hour >= 5 && hour < 7 ? "dawn" : "night";
       const L = truckLists(now), box = byId("lanes"), W = box.clientWidth || 800;
-      const gap = road3d ? road3d.gap() : ((innerWidth <= 640 ? 72 : 108) + 8) / W;
+      const gap = road3d ? road3d.gap() : ((innerWidth <= 640 ? 92 : 108) + 8) / W;
 
       // The road has four lines. They are shared out by the number of trucks in each direction,
       // so that a whole fleet leaving at the same time still shows every truck.
@@ -3946,8 +3952,8 @@
 
       const all = go.rows.map(r => ({ t: r.t, x: r.p, back: false, z: r.row, y: lineY[r.row] })).concat(ret.rows.map(r => ({ t: r.t, x: 1 - r.p, back: true, z: goLines + r.row, y: lineY[goLines + r.row] })));
       patchList(box, all.sort((a, b) => a.t.rowId < b.t.rowId ? -1 : 1), a => a.t.rowId + a.back, function(a) {
-        const plate = a.t.truckPlate || tripName(a.t.trip), num = (plate.match(/\d{3,}/) || [plate.slice(0, 7)])[0];
-        return '<button class="rig ' + (a.back ? "back" : tripTone(a.t)) + '" onclick="openDetail(\'O\',\'' + escJs(a.t.rowId) + '\')" aria-label="' + esc(plate) + (a.back ? ", returning to the warehouse" : ", going to the factory") + '"><span class="box"><span class="l">' + esc(plate) + '</span><span class="s">' + esc(num) + '</span></span><span class="cab"></span><i></i><i></i><i></i></button>';
+        const plate = a.t.truckPlate || tripName(a.t.trip);
+        return '<button class="rig ' + (a.back ? "back" : tripTone(a.t)) + '" onclick="openDetail(\'O\',\'' + escJs(a.t.rowId) + '\')" aria-label="' + esc(plate) + (a.back ? ", returning to the warehouse" : ", going to the factory") + '"><span class="box"><span class="l">' + esc(plate) + '</span></span><span class="cab"></span><i></i><i></i><i></i></button>';
       }, "");
       all.forEach(function(a) {
         const rec = box._cards.get(a.t.rowId + a.back);
@@ -4437,7 +4443,7 @@
         midTo = goLines > 3 ? NEAR_EDGE - .7 : (LINES[goLines - 1] + LINES[goLines]) / 2 || FAR_EDGE + .7;      // centre line between the two directions
         const seen = {};
         list.forEach(function(a) {
-          const key = a.t.rowId + a.back, plate = a.t.truckPlate || tripName(a.t.trip), label = small ? (plate.match(/\d{3,}/) || [plate.slice(0, 7)])[0] : plate;
+          const key = a.t.rowId + a.back, plate = a.t.truckPlate || tripName(a.t.trip), label = plate;
           let k = fleet.get(key);
           if (!k) {
             k = buildTruck(a.t.truckType, label); k.dir = a.back ? -1 : 1; k.x = a.back ? xR : xL;
@@ -5239,6 +5245,7 @@ Oct¦Okt¦10月
 Nov¦Nov¦11月
 Dec¦Des¦12月
 Access Denied! Only Receiving or Admin Geely can receive material.¦Akses Ditolak! Hanya Penerimaan atau Admin Geely yang dapat menerima material.¦访问被拒绝！只有收货方或 Geely 管理员可以收货。
+No active truck: set YES in the "Fleet" sheet first.¦Tidak ada truk aktif: isi YES di sheet "Fleet" dulu.¦没有启用的卡车：请先在“Fleet”工作表中填写 YES。
 `;
     // Texts with changing parts: (pattern)¦Indonesia¦Chinese, where $1, $2 are the parts and are translated too
     const LANG_PATTERNS = String.raw`
@@ -5334,6 +5341,7 @@ Daily plan (\S+) \((\d+) plan\(s\), (\d+) container\(s\)\) sent to (\d+) recipie
 (.+) \((\S+), (Trip .+)\)¦$1 ($2, $3)¦$1（$2，$3）
 (Trip \d+), (.+)¦$1, $2¦$1，$2
 (\d+ trucks?) waiting for Receive¦$1 menunggu Terima¦$1等待收货
+Truck (.+) is not active\. Set YES for it in the Fleet sheet first\.¦Truk $1 tidak aktif. Isi YES untuk truk ini di sheet Fleet dulu.¦卡车 $1 未启用。请先在 Fleet 工作表中为其填写 YES。
 `;
     const LANG_COL = { id: 1, "zh-CN": 2 };
     const langWords = {}, langWordsLower = {}, langRules = [];
